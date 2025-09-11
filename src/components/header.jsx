@@ -6,13 +6,14 @@ import { useState } from 'react'
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BriefcaseBusiness, Heart } from 'lucide-react'
+import { useUser } from '@clerk/clerk-react'
 
 const Header = () => {
 
     const [showSignIn, setShowSignIn] = useState(false);
 
     const [search, setSearch] = useSearchParams();
-    // const { user } = useUser();
+    const { user } = useUser();
 
     useEffect(() => {
         if (search.get("sign-in")) {
@@ -42,11 +43,14 @@ const Header = () => {
                     </SignedOut>
                     <SignedIn>
                         {/* adding a conditional rendering for post job button */}
-                        <Button variant="destructive" className="rounded-full">
-                            <PenBox size={20} className="mr-2" />
-                            Post a Job
-                        </Button>
-                        <Link to="/post-job"></Link>
+                        {user?.unsafeMetadata?.role === "recruiter" &&
+                            <Link to="/post-job">
+                            <Button variant="destructive" className="rounded-full">
+                                <PenBox size={20} className="mr-2" />
+                                Post a Job
+                            </Button>
+                        </Link>
+                        }
                         <UserButton
                             appearance={{
                                 elements: {
